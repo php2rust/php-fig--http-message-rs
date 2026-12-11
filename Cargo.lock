@@ -53,7 +53,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 [[package]]
 name = "php2rust-value"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?rev=fa1e3bd181f85e1565be2d8310bae5ca0fda4d01#fa1e3bd181f85e1565be2d8310bae5ca0fda4d01"
+source = "git+https://github.com/php2rust/compatibility-tools?rev=8317e689d981fb300af270fd0b2cb87d0d306956#8317e689d981fb300af270fd0b2cb87d0d306956"
 dependencies = [
  "jiff",
 ]

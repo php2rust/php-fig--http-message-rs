@@ -1,0 +1,36 @@
+# PSR-7 HTTP message interfaces
+
+Private workspace crate: a port of `psr/http-message` 2.0 (`402d35bc`),
+the version symfony/demo installs. MIT; psr/http-message copyright PHP
+Framework Interoperability Group. Unofficial.
+
+| Contract | Source | Evidence |
+|---|---|---|
+| `MessageInterface`: protocol version, case-insensitive headers (`HeaderValue` is the `string\|string[]` argument), body | `MessageInterface.php` | `tests/main.rs` implements it |
+| `RequestInterface`: request target, method, URI and the `Host` header rule of `withUri()` | `RequestInterface.php` | `tests/main.rs` |
+| `ResponseInterface`: status code and reason phrase | `ResponseInterface.php` | `tests/main.rs` |
+| `ServerRequestInterface`: server, cookie and query parameters (`PhpArray`), uploaded file tree, parsed body and attributes (`Value`) | `ServerRequestInterface.php` | `tests/main.rs` |
+| `StreamInterface`: read, write, seek (`Whence` is `SEEK_*`), `__toString()` (`to_php_string()`), `detach()` (a php-value `Resource`), metadata | `StreamInterface.php` | `tests/main.rs` |
+| `UploadedFileInterface` | `UploadedFileInterface.php` | `tests/main.rs` |
+| `UriInterface` | `UriInterface.php` | `tests/main.rs` |
+| The interface names, for implementations' `instanceof` | all | Constants only |
+
+The package has no PHPUnit tests upstream (`parity/psr/http-message.tsv`
+is empty).
+
+Rust shape:
+
+- Method names are the PHP names in snake case (`getHeaderLine()` is
+  `get_header_line()`); PHP strings are bytes (`&[u8]` in, `PhpString` out).
+- A method documented with `@throws` returns `Result<_, Thrown>`; the
+  `Thrown` is the PHP exception (`InvalidArgumentException`,
+  `RuntimeException`).
+- Streams, URIs and uploaded files are shared trait objects (`Stream`,
+  `Uri`, `UploadedFile`), as PHP objects are handles. Stream methods take
+  `&self`: a stream's position changes for every holder.
+- A message's `with*()` methods return `Self` (every implementation
+  returns `static`), so they need a concrete type; the getters also work
+  on `dyn` trait objects. A URI's `with*()` methods return a `Uri`, so
+  they work through `getUri()`.
+- `getHeaders()` is a list of `(name, values)` pairs in order; PHP would
+  turn a numeric header name into an integer array key.

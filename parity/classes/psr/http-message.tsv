@@ -1,0 +1,8 @@
+# psr/http-message at 402d35bcb92c70c026d1a6a9883f06b2ead23d71: upstream file	classes	code lines	status	rust files
+src/MessageInterface.php	MessageInterface	15	ported	crates/psr-http-message/src/message.rs
+src/RequestInterface.php	RequestInterface	10	ported	crates/psr-http-message/src/request.rs
+src/ResponseInterface.php	ResponseInterface	7	ported	crates/psr-http-message/src/response.rs
+src/ServerRequestInterface.php	ServerRequestInterface	17	ported	crates/psr-http-message/src/server_request.rs
+src/StreamInterface.php	StreamInterface	19	ported	crates/psr-http-message/src/stream.rs
+src/UploadedFileInterface.php	UploadedFileInterface	10	ported	crates/psr-http-message/src/uploaded_file.rs
+src/UriInterface.php	UriInterface	20	ported	crates/psr-http-message/src/uri.rs
