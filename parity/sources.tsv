@@ -1,0 +1,8 @@
+# rust file	package	upstream path	reference
+crates/psr-http-message/src/message.rs	psr/http-message	src/MessageInterface.php	402d35bcb92c70c026d1a6a9883f06b2ead23d71
+crates/psr-http-message/src/request.rs	psr/http-message	src/RequestInterface.php	402d35bcb92c70c026d1a6a9883f06b2ead23d71
+crates/psr-http-message/src/response.rs	psr/http-message	src/ResponseInterface.php	402d35bcb92c70c026d1a6a9883f06b2ead23d71
+crates/psr-http-message/src/server_request.rs	psr/http-message	src/ServerRequestInterface.php	402d35bcb92c70c026d1a6a9883f06b2ead23d71
+crates/psr-http-message/src/stream.rs	psr/http-message	src/StreamInterface.php	402d35bcb92c70c026d1a6a9883f06b2ead23d71
+crates/psr-http-message/src/uploaded_file.rs	psr/http-message	src/UploadedFileInterface.php	402d35bcb92c70c026d1a6a9883f06b2ead23d71
+crates/psr-http-message/src/uri.rs	psr/http-message	src/UriInterface.php	402d35bcb92c70c026d1a6a9883f06b2ead23d71
