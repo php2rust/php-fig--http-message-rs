@@ -62,14 +62,20 @@ pub trait StreamInterface {
     fn to_php_string(&self) -> PhpString;
 
     /// `close()`: closes the stream and any underlying resource.
-    fn close(&self);
+    ///
+    /// The interface documents no exception, but nothing in PHP stops an
+    /// implementation from throwing one, and callers pass it on.
+    fn close(&self) -> Result<(), Thrown>;
 
     /// `detach()`: separates the underlying resource from the stream and
     /// returns it, if there is one; the stream is unusable afterwards.
     fn detach(&self) -> Option<Resource>;
 
     /// `getSize()`: the size in bytes, if known.
-    fn get_size(&self) -> Option<i64>;
+    ///
+    /// Errs with what the implementation throws, as [`close`](Self::close)
+    /// does.
+    fn get_size(&self) -> Result<Option<i64>, Thrown>;
 
     /// `tell()`: the position of the read/write pointer.
     ///

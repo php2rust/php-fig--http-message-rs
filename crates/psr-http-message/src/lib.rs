@@ -8,6 +8,8 @@
 //! A method that the interface documents with `@throws` returns
 //! `Result<_, Thrown>`; the error is the exception the implementation
 //! throws (`InvalidArgumentException` or `RuntimeException`).
+//! [`StreamInterface::close`] and [`StreamInterface::get_size`] return one
+//! too: implementations of them throw although the interface documents none.
 //!
 //! Streams, URIs and uploaded files are PHP objects that any
 //! implementation may supply, so they are shared trait objects: [`Stream`],

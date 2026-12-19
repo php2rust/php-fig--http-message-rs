@@ -71,18 +71,19 @@ impl StreamInterface for MemoryStream {
         PhpString::from(buffer.bytes.clone())
     }
 
-    fn close(&self) {
+    fn close(&self) -> Result<(), Thrown> {
         self.buffer().closed = true;
+        Ok(())
     }
 
     fn detach(&self) -> Option<Resource> {
-        self.close();
+        self.buffer().closed = true;
         None
     }
 
-    fn get_size(&self) -> Option<i64> {
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         let buffer = self.buffer();
-        (!buffer.closed).then(|| i64::try_from(buffer.bytes.len()).unwrap())
+        Ok((!buffer.closed).then(|| i64::try_from(buffer.bytes.len()).unwrap()))
     }
 
     fn tell(&self) -> Result<i64, Thrown> {
@@ -625,7 +626,7 @@ impl UploadedFileInterface for File {
     }
 
     fn get_size(&self) -> Option<i64> {
-        self.stream.get_size()
+        self.stream.get_size().unwrap()
     }
 
     fn get_error(&self) -> i64 {
@@ -955,7 +956,7 @@ fn stream_seek_write_and_metadata() {
     stream.write(b"XY").unwrap();
     stream.rewind().unwrap();
     assert_eq!(stream.get_contents().unwrap().as_bytes(), b"abXY");
-    assert_eq!(stream.get_size(), Some(4));
+    assert_eq!(stream.get_size().unwrap(), Some(4));
     assert!(stream.seek(-10, Whence::Cur).is_err());
 
     assert_eq!(stream.get_metadata(Some(b"seekable")), Value::Bool(true));
@@ -964,7 +965,7 @@ fn stream_seek_write_and_metadata() {
 
     assert!(stream.detach().is_none());
     assert!(stream.read(1).is_err());
-    assert_eq!(stream.get_size(), None);
+    assert_eq!(stream.get_size().unwrap(), None);
     assert!(
         stream.to_php_string().is_empty(),
         "__toString() never throws"
