@@ -25,7 +25,11 @@ Rust shape:
 - A method documented with `@throws` returns `Result<_, Thrown>`; the
   `Thrown` is the PHP exception (`InvalidArgumentException`,
   `RuntimeException`).
-  `close()` and `getSize()` do too: PHP implementations throw from them.
+  `StreamInterface`'s `close()`, `getSize()` and `__toString()`
+  (`to_php_string()`) do too, though the interface documents no exception
+  for them and forbids one in `__toString()`: implementations throw there,
+  and PHP passes the exception on. A stream has no `Display`, which would
+  have to hide the exception.
 - `StreamInterface::detach_clone()` is an addition: PHP has no such method.
   It answers `(clone $stream)->detach()`. In PHP the copy shares the
   resource and the first stream stays usable (guzzlehttp/psr7's

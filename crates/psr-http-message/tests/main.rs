@@ -62,13 +62,13 @@ impl MemoryStream {
 }
 
 impl StreamInterface for MemoryStream {
-    fn to_php_string(&self) -> PhpString {
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
         let mut buffer = self.buffer();
         if buffer.closed {
-            return PhpString::from("");
+            return Err(runtime("Stream is detached"));
         }
         buffer.position = buffer.bytes.len();
-        PhpString::from(buffer.bytes.clone())
+        Ok(PhpString::from(buffer.bytes.clone()))
     }
 
     fn close(&self) -> Result<(), Thrown> {
@@ -946,7 +946,10 @@ fn a_body_stream_is_shared_between_message_copies() {
     assert_eq!(copy.get_body().tell().unwrap(), 2);
     assert_eq!(copy.get_body().get_contents().unwrap().as_bytes(), b"llo");
     assert!(copy.get_body().eof());
-    assert_eq!(copy.get_body().to_php_string().as_bytes(), b"hello");
+    assert_eq!(
+        copy.get_body().to_php_string().unwrap().as_bytes(),
+        b"hello"
+    );
 }
 
 #[test]
@@ -968,9 +971,9 @@ fn stream_seek_write_and_metadata() {
     assert!(stream.detach().is_none());
     assert!(stream.read(1).is_err());
     assert_eq!(stream.get_size().unwrap(), None);
-    assert!(
-        stream.to_php_string().is_empty(),
-        "__toString() never throws"
+    assert_eq!(
+        stream.to_php_string().unwrap_err(),
+        runtime("Stream is detached")
     );
 }
 

@@ -58,8 +58,12 @@ impl Whence {
 pub trait StreamInterface {
     /// `__toString()`: every byte from the start to the end of the
     /// stream, after seeking to the start when the stream is seekable.
-    /// Empty on any error: PSR-7 forbids this method to throw.
-    fn to_php_string(&self) -> PhpString;
+    ///
+    /// Errs with what the implementation throws. The interface says the
+    /// method must not raise an exception, for PHP before 7.4, which could
+    /// not pass one on; guzzlehttp/psr7 3 and nyholm/psr7 on PHP 7.4 and
+    /// later throw when seeking or reading fails.
+    fn to_php_string(&self) -> Result<PhpString, Thrown>;
 
     /// `close()`: closes the stream and any underlying resource.
     ///
