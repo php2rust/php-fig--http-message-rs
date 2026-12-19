@@ -26,9 +26,12 @@ Rust shape:
   `Thrown` is the PHP exception (`InvalidArgumentException`,
   `RuntimeException`).
   `close()` and `getSize()` do too: PHP implementations throw from them.
-- `StreamInterface::detach_clone()` is not PHP's: it answers
-  `(clone $stream)->detach()`, as a shared handle cannot be cloned. Unless
-  the implementation answers it, it is a `LogicException`.
+- `StreamInterface::detach_clone()` is an addition: PHP has no such method.
+  It answers `(clone $stream)->detach()`. In PHP the copy shares the
+  resource and the first stream stays usable (guzzlehttp/psr7's
+  `StreamWrapper::stream_cast()` relies on it); a clone of a Rust handle is
+  the same stream, so detaching it would take the resource from every
+  holder. Unless the implementation answers it, it is a `LogicException`.
 - Streams, URIs and uploaded files are shared trait objects (`Stream`,
   `Uri`, `UploadedFile`), as PHP objects are handles. Stream methods take
   `&self`: a stream's position changes for every holder.

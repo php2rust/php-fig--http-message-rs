@@ -74,10 +74,13 @@ pub trait StreamInterface {
     /// `(clone $stream)->detach()`: the resource a copy of this stream
     /// gives, with this stream left as PHP's shallow `clone` leaves it.
     ///
-    /// Not a method of the interface: a [`Stream`] handle cannot be
-    /// cloned as a PHP object, so a class whose copies are detached in
-    /// PHP (guzzlehttp/psr7's `StreamWrapper::stream_cast()` does)
-    /// answers here. The default refuses with a `LogicException`.
+    /// PHP's `StreamInterface` has no such method. It is here because a
+    /// copy of a PHP stream object shares the resource: PHP code can clone
+    /// a stream, detach the copy and go on using the first one, as
+    /// guzzlehttp/psr7's `StreamWrapper::stream_cast()` does. A [`Stream`]
+    /// is a shared handle, whose clone is the same object, so detaching it
+    /// would take the resource from every holder. The stream itself has to
+    /// answer for its copy. The default refuses with a `LogicException`.
     ///
     /// Errs with what PHP's `detach()` throws.
     fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
