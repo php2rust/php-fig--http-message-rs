@@ -963,6 +963,8 @@ fn stream_seek_write_and_metadata() {
     assert_eq!(stream.get_metadata(Some(b"missing")), Value::Null);
     assert!(matches!(stream.get_metadata(None), Value::Array(_)));
 
+    let refused = stream.detach_clone().unwrap_err();
+    assert_eq!(refused.class, "LogicException");
     assert!(stream.detach().is_none());
     assert!(stream.read(1).is_err());
     assert_eq!(stream.get_size().unwrap(), None);

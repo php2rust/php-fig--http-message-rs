@@ -71,6 +71,23 @@ pub trait StreamInterface {
     /// returns it, if there is one; the stream is unusable afterwards.
     fn detach(&self) -> Option<Resource>;
 
+    /// `(clone $stream)->detach()`: the resource a copy of this stream
+    /// gives, with this stream left as PHP's shallow `clone` leaves it.
+    ///
+    /// Not a method of the interface: a [`Stream`] handle cannot be
+    /// cloned as a PHP object, so a class whose copies are detached in
+    /// PHP (guzzlehttp/psr7's `StreamWrapper::stream_cast()` does)
+    /// answers here. The default refuses with a `LogicException`.
+    ///
+    /// Errs with what PHP's `detach()` throws.
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        Err(Thrown::new(
+            "LogicException",
+            "StreamInterface::detach_clone() is not implemented by this stream",
+            0,
+        ))
+    }
+
     /// `getSize()`: the size in bytes, if known.
     ///
     /// Errs with what the implementation throws, as [`close`](Self::close)

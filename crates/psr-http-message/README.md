@@ -25,6 +25,10 @@ Rust shape:
 - A method documented with `@throws` returns `Result<_, Thrown>`; the
   `Thrown` is the PHP exception (`InvalidArgumentException`,
   `RuntimeException`).
+  `close()` and `getSize()` do too: PHP implementations throw from them.
+- `StreamInterface::detach_clone()` is not PHP's: it answers
+  `(clone $stream)->detach()`, as a shared handle cannot be cloned. Unless
+  the implementation answers it, it is a `LogicException`.
 - Streams, URIs and uploaded files are shared trait objects (`Stream`,
   `Uri`, `UploadedFile`), as PHP objects are handles. Stream methods take
   `&self`: a stream's position changes for every holder.
