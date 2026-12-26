@@ -3,7 +3,7 @@
 //!
 //! Upstream: psr/http-message src/MessageInterface.php
 
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 
 use crate::stream::Stream;
 
@@ -79,8 +79,10 @@ pub trait MessageInterface {
     fn get_protocol_version(&self) -> PhpString;
 
     /// `withProtocolVersion()`: a copy with this HTTP version number.
-    #[must_use]
-    fn with_protocol_version(&self, version: &[u8]) -> Self
+    ///
+    /// The interface documents no exception, but implementations throw
+    /// `InvalidArgumentException` for a value that they refuse.
+    fn with_protocol_version(&self, version: &[u8]) -> Result<Self, Thrown>
     where
         Self: Sized;
 

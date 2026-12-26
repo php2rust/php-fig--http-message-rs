@@ -9,8 +9,8 @@
 
 use std::sync;
 
-use php_value::stream::Resource;
-use php_value::{PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{PhpString, Thrown, Value};
 
 /// A `StreamInterface` object, shared as a PHP object is.
 #[expect(
@@ -58,18 +58,48 @@ impl Whence {
 pub trait StreamInterface {
     /// `__toString()`: every byte from the start to the end of the
     /// stream, after seeking to the start when the stream is seekable.
-    /// Empty on any error: PSR-7 forbids this method to throw.
-    fn to_php_string(&self) -> PhpString;
+    ///
+    /// Errs with what the implementation throws. The interface says the
+    /// method must not raise an exception, for PHP before 7.4, which could
+    /// not pass one on; guzzlehttp/psr7 3 and nyholm/psr7 on PHP 7.4 and
+    /// later throw when seeking or reading fails.
+    fn to_php_string(&self) -> Result<PhpString, Thrown>;
 
     /// `close()`: closes the stream and any underlying resource.
-    fn close(&self);
+    ///
+    /// The interface documents no exception, but nothing in PHP stops an
+    /// implementation from throwing one, and callers pass it on.
+    fn close(&self) -> Result<(), Thrown>;
 
     /// `detach()`: separates the underlying resource from the stream and
     /// returns it, if there is one; the stream is unusable afterwards.
     fn detach(&self) -> Option<Resource>;
 
+    /// `(clone $stream)->detach()`: the resource a copy of this stream
+    /// gives, with this stream left as PHP's shallow `clone` leaves it.
+    ///
+    /// PHP's `StreamInterface` has no such method. It is here because a
+    /// copy of a PHP stream object shares the resource: PHP code can clone
+    /// a stream, detach the copy and go on using the first one, as
+    /// guzzlehttp/psr7's `StreamWrapper::stream_cast()` does. A [`Stream`]
+    /// is a shared handle, whose clone is the same object, so detaching it
+    /// would take the resource from every holder. The stream itself has to
+    /// answer for its copy. The default refuses with a `LogicException`.
+    ///
+    /// Errs with what PHP's `detach()` throws.
+    fn detach_clone(&self) -> Result<Option<Resource>, Thrown> {
+        Err(Thrown::new(
+            "LogicException",
+            "StreamInterface::detach_clone() is not implemented by this stream",
+            0,
+        ))
+    }
+
     /// `getSize()`: the size in bytes, if known.
-    fn get_size(&self) -> Option<i64>;
+    ///
+    /// Errs with what the implementation throws, as [`close`](Self::close)
+    /// does.
+    fn get_size(&self) -> Result<Option<i64>, Thrown>;
 
     /// `tell()`: the position of the read/write pointer.
     ///

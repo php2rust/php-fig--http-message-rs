@@ -4,7 +4,7 @@
 
 use std::sync;
 
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 
 use crate::stream::Stream;
 

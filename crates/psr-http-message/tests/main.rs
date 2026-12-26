@@ -20,9 +20,9 @@
 
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use php_value::stream::Resource;
-use php_value::{Key, PhpArray, PhpString, Thrown, Value};
-use psr_http_message::{
+use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
+use php2rs_php_fig_http_message::{
     HeaderValue, Headers, MessageInterface, RequestInterface, ResponseInterface,
     ServerRequestInterface, Stream, StreamInterface, UploadedFileEntry, UploadedFileInterface,
     UploadedFiles, Uri, UriInterface, Whence,
@@ -62,27 +62,28 @@ impl MemoryStream {
 }
 
 impl StreamInterface for MemoryStream {
-    fn to_php_string(&self) -> PhpString {
+    fn to_php_string(&self) -> Result<PhpString, Thrown> {
         let mut buffer = self.buffer();
         if buffer.closed {
-            return PhpString::from("");
+            return Err(runtime("Stream is detached"));
         }
         buffer.position = buffer.bytes.len();
-        PhpString::from(buffer.bytes.clone())
+        Ok(PhpString::from(buffer.bytes.clone()))
     }
 
-    fn close(&self) {
+    fn close(&self) -> Result<(), Thrown> {
         self.buffer().closed = true;
+        Ok(())
     }
 
     fn detach(&self) -> Option<Resource> {
-        self.close();
+        self.buffer().closed = true;
         None
     }
 
-    fn get_size(&self) -> Option<i64> {
+    fn get_size(&self) -> Result<Option<i64>, Thrown> {
         let buffer = self.buffer();
-        (!buffer.closed).then(|| i64::try_from(buffer.bytes.len()).unwrap())
+        Ok((!buffer.closed).then(|| i64::try_from(buffer.bytes.len()).unwrap()))
     }
 
     fn tell(&self) -> Result<i64, Thrown> {
@@ -242,17 +243,17 @@ impl UriInterface for SimpleUri {
         .shared())
     }
 
-    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> Uri {
+    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> Result<Uri, Thrown> {
         let mut user_info = user.to_vec();
         if let Some(password) = password.filter(|p| !p.is_empty() && !user.is_empty()) {
             user_info.push(b':');
             user_info.extend_from_slice(password);
         }
-        Self {
+        Ok(Self {
             user_info,
             ..self.clone()
         }
-        .shared()
+        .shared())
     }
 
     fn with_host(&self, host: &[u8]) -> Result<Uri, Thrown> {
@@ -404,10 +405,10 @@ macro_rules! message {
                 self.message.version.clone()
             }
 
-            fn with_protocol_version(&self, version: &[u8]) -> Self {
+            fn with_protocol_version(&self, version: &[u8]) -> Result<Self, Thrown> {
                 let mut copy = self.clone();
                 copy.message.version = version.into();
-                copy
+                Ok(copy)
             }
 
             fn get_headers(&self) -> Headers {
@@ -524,11 +525,11 @@ impl RequestInterface for Request {
         target.into()
     }
 
-    fn with_request_target(&self, request_target: &[u8]) -> Self {
-        Self {
+    fn with_request_target(&self, request_target: &[u8]) -> Result<Self, Thrown> {
+        Ok(Self {
             target: Some(request_target.into()),
             ..self.clone()
-        }
+        })
     }
 
     fn get_method(&self) -> PhpString {
@@ -549,12 +550,12 @@ impl RequestInterface for Request {
         Arc::clone(&self.uri)
     }
 
-    fn with_uri(&self, uri: Uri, preserve_host: bool) -> Self {
-        Self {
+    fn with_uri(&self, uri: Uri, preserve_host: bool) -> Result<Self, Thrown> {
+        Ok(Self {
             uri,
             ..self.clone()
         }
-        .with_uri_host(preserve_host)
+        .with_uri_host(preserve_host))
     }
 }
 
@@ -625,7 +626,7 @@ impl UploadedFileInterface for File {
     }
 
     fn get_size(&self) -> Option<i64> {
-        self.stream.get_size()
+        self.stream.get_size().unwrap()
     }
 
     fn get_error(&self) -> i64 {
@@ -674,11 +675,11 @@ impl RequestInterface for ServerRequest {
         self.request.get_request_target()
     }
 
-    fn with_request_target(&self, request_target: &[u8]) -> Self {
-        Self {
-            request: self.request.with_request_target(request_target),
+    fn with_request_target(&self, request_target: &[u8]) -> Result<Self, Thrown> {
+        Ok(Self {
+            request: self.request.with_request_target(request_target)?,
             ..self.clone()
-        }
+        })
     }
 
     fn get_method(&self) -> PhpString {
@@ -696,11 +697,11 @@ impl RequestInterface for ServerRequest {
         self.request.get_uri()
     }
 
-    fn with_uri(&self, uri: Uri, preserve_host: bool) -> Self {
-        Self {
-            request: self.request.with_uri(uri, preserve_host),
+    fn with_uri(&self, uri: Uri, preserve_host: bool) -> Result<Self, Thrown> {
+        Ok(Self {
+            request: self.request.with_uri(uri, preserve_host)?,
             ..self.clone()
-        }
+        })
     }
 }
 
@@ -824,7 +825,8 @@ fn with_methods_leave_the_original_unchanged() {
     let changed = request
         .with_method(b"post")
         .unwrap()
-        .with_protocol_version(b"2");
+        .with_protocol_version(b"2")
+        .unwrap();
 
     assert_eq!(request.get_method().as_bytes(), b"GET");
     assert_eq!(request.get_protocol_version().as_bytes(), b"1.1");
@@ -854,6 +856,7 @@ fn the_request_target_comes_from_the_uri() {
     assert_eq!(
         request
             .with_request_target(b"*")
+            .unwrap()
             .get_request_target()
             .as_bytes(),
         b"*"
@@ -879,6 +882,7 @@ fn with_uri_updates_the_host_header_unless_preserved() {
     assert_eq!(
         request
             .with_uri(Arc::clone(&other), false)
+            .unwrap()
             .get_header_line(b"host")
             .as_bytes(),
         b"other.test:8080"
@@ -886,6 +890,7 @@ fn with_uri_updates_the_host_header_unless_preserved() {
     assert_eq!(
         request
             .with_uri(Arc::clone(&other), true)
+            .unwrap()
             .get_header_line(b"host")
             .as_bytes(),
         b"example.com"
@@ -895,6 +900,7 @@ fn with_uri_updates_the_host_header_unless_preserved() {
     assert_eq!(
         hostless
             .with_uri(other, true)
+            .unwrap()
             .get_header_line(b"host")
             .as_bytes(),
         b"other.test:8080"
@@ -905,6 +911,7 @@ fn with_uri_updates_the_host_header_unless_preserved() {
 fn uri_components_and_string_form() {
     let uri = uri()
         .with_user_info(b"user", Some(b"pass"))
+        .unwrap()
         .with_fragment(b"top");
     assert_eq!(uri.get_scheme().as_bytes(), b"https");
     assert_eq!(uri.get_port(), None, "443 is the standard https port");
@@ -922,6 +929,7 @@ fn uri_components_and_string_form() {
     );
     assert_eq!(
         uri.with_user_info(b"", Some(b"x"))
+            .unwrap()
             .get_user_info()
             .as_bytes(),
         b""
@@ -945,7 +953,10 @@ fn a_body_stream_is_shared_between_message_copies() {
     assert_eq!(copy.get_body().tell().unwrap(), 2);
     assert_eq!(copy.get_body().get_contents().unwrap().as_bytes(), b"llo");
     assert!(copy.get_body().eof());
-    assert_eq!(copy.get_body().to_php_string().as_bytes(), b"hello");
+    assert_eq!(
+        copy.get_body().to_php_string().unwrap().as_bytes(),
+        b"hello"
+    );
 }
 
 #[test]
@@ -955,19 +966,21 @@ fn stream_seek_write_and_metadata() {
     stream.write(b"XY").unwrap();
     stream.rewind().unwrap();
     assert_eq!(stream.get_contents().unwrap().as_bytes(), b"abXY");
-    assert_eq!(stream.get_size(), Some(4));
+    assert_eq!(stream.get_size().unwrap(), Some(4));
     assert!(stream.seek(-10, Whence::Cur).is_err());
 
     assert_eq!(stream.get_metadata(Some(b"seekable")), Value::Bool(true));
     assert_eq!(stream.get_metadata(Some(b"missing")), Value::Null);
     assert!(matches!(stream.get_metadata(None), Value::Array(_)));
 
+    let refused = stream.detach_clone().unwrap_err();
+    assert_eq!(refused.class, "LogicException");
     assert!(stream.detach().is_none());
     assert!(stream.read(1).is_err());
-    assert_eq!(stream.get_size(), None);
-    assert!(
-        stream.to_php_string().is_empty(),
-        "__toString() never throws"
+    assert_eq!(stream.get_size().unwrap(), None);
+    assert_eq!(
+        stream.to_php_string().unwrap_err(),
+        runtime("Stream is detached")
     );
 }
 
@@ -1033,7 +1046,7 @@ fn server_request_attributes_params_and_body() {
 
 #[test]
 fn uploaded_files_form_a_tree() {
-    let file: psr_http_message::UploadedFile = Arc::new(File {
+    let file: php2rs_php_fig_http_message::UploadedFile = Arc::new(File {
         stream: MemoryStream::shared(b"data"),
         moved: Mutex::new(false),
     });

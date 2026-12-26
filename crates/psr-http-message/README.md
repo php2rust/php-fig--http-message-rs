@@ -1,6 +1,6 @@
 # PSR-7 HTTP message interfaces
 
-Private workspace crate: a port of `psr/http-message` 2.0 (`402d35bc`),
+A port of `psr/http-message` 2.0 (`402d35bc`),
 the version symfony/demo installs. MIT; psr/http-message copyright PHP
 Framework Interoperability Group. Unofficial.
 
@@ -22,9 +22,21 @@ Rust shape:
 
 - Method names are the PHP names in snake case (`getHeaderLine()` is
   `get_header_line()`); PHP strings are bytes (`&[u8]` in, `PhpString` out).
-- A method documented with `@throws` returns `Result<_, Thrown>`; the
+- A method documented with `@throws`, and each `with*()` method except
+  `withFragment()`, returns `Result<_, Thrown>`; the
   `Thrown` is the PHP exception (`InvalidArgumentException`,
   `RuntimeException`).
+  `StreamInterface`'s `close()`, `getSize()` and `__toString()`
+  (`to_php_string()`) do too, though the interface documents no exception
+  for them and forbids one in `__toString()`: implementations throw there,
+  and PHP passes the exception on. A stream has no `Display`, which would
+  have to hide the exception.
+- `StreamInterface::detach_clone()` is an addition: PHP has no such method.
+  It answers `(clone $stream)->detach()`. In PHP the copy shares the
+  resource and the first stream stays usable (guzzlehttp/psr7's
+  `StreamWrapper::stream_cast()` relies on it); a clone of a Rust handle is
+  the same stream, so detaching it would take the resource from every
+  holder. Unless the implementation answers it, it is a `LogicException`.
 - Streams, URIs and uploaded files are shared trait objects (`Stream`,
   `Uri`, `UploadedFile`), as PHP objects are handles. Stream methods take
   `&self`: a stream's position changes for every holder.
