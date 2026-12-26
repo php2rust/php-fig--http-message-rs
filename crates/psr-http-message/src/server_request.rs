@@ -2,7 +2,7 @@
 //!
 //! Upstream: psr/http-message src/ServerRequestInterface.php
 
-use php_value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 
 use crate::request::RequestInterface;
 use crate::uploaded_file::UploadedFile;

@@ -2,7 +2,7 @@
 //!
 //! Upstream: psr/http-message src/RequestInterface.php
 
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 
 use crate::message::MessageInterface;
 use crate::uri::Uri;
@@ -19,8 +19,10 @@ pub trait RequestInterface: MessageInterface {
 
     /// `withRequestTarget()`: a copy with this request target, which may
     /// be in any form (origin, absolute, authority or asterisk).
-    #[must_use]
-    fn with_request_target(&self, request_target: &[u8]) -> Self
+    ///
+    /// The interface documents no exception, but implementations throw
+    /// `InvalidArgumentException` for a value that they refuse.
+    fn with_request_target(&self, request_target: &[u8]) -> Result<Self, Thrown>
     where
         Self: Sized;
 
@@ -42,8 +44,10 @@ pub trait RequestInterface: MessageInterface {
     /// the `Host` header becomes the URI's host when it has one; with it
     /// set, the header changes only when it is missing or empty and the
     /// URI has a host.
-    #[must_use]
-    fn with_uri(&self, uri: Uri, preserve_host: bool) -> Self
+    ///
+    /// The interface documents no exception, but implementations throw
+    /// `InvalidArgumentException` for a value that they refuse.
+    fn with_uri(&self, uri: Uri, preserve_host: bool) -> Result<Self, Thrown>
     where
         Self: Sized;
 }

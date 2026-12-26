@@ -2,7 +2,7 @@
 //!
 //! Upstream: psr/http-message src/ResponseInterface.php
 
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 
 use crate::message::MessageInterface;
 

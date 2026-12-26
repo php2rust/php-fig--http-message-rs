@@ -21,6 +21,9 @@ documented scope.
 
 An unofficial Rust port of [psr/http-message](https://github.com/php-fig/http-message) 2.0 (PSR-7), the interfaces that guzzlehttp/psr7 and guzzlehttp/guzzle implement and use. The upstream revision is pinned in `parity/packages.tsv`; the [crate README](crates/psr-http-message/README.md) lists its contract.
 
+The differences from PHP, with their reasons and tests, are in
+[docs/differences.md](docs/differences.md).
+
 ## Checks
 
 There is no hosted CI. Run every gate locally, from any directory:

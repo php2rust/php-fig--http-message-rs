@@ -9,7 +9,7 @@
 
 use std::sync;
 
-use php_value::{PhpString, Thrown};
+use php2rs_compatibility_tools::value::{PhpString, Thrown};
 
 /// A `UriInterface` object. URIs are immutable, so sharing one is safe.
 #[expect(
@@ -58,7 +58,10 @@ pub trait UriInterface {
 
     /// `withUserInfo()`: a copy with this user name and password; an empty
     /// user removes the user information.
-    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> Uri;
+    ///
+    /// The interface documents no exception, but implementations throw
+    /// `InvalidArgumentException` for a URI that would be invalid.
+    fn with_user_info(&self, user: &[u8], password: Option<&[u8]>) -> Result<Uri, Thrown>;
 
     /// `withHost()`: a copy with this host; empty removes it.
     ///
