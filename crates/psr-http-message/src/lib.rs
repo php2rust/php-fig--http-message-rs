@@ -1,10 +1,24 @@
-//! Port of psr/http-message (PSR-7): the HTTP message, stream, URI and
-//! uploaded file interfaces.
+//! An unofficial Rust port of
+//! [psr/http-message](https://github.com/php-fig/http-message) 2.0: the PSR-7
+//! HTTP message, stream, URI and uploaded file interfaces as Rust traits.
+//!
+//! ```
+//! use php2rs_php_fig_http_message::{ResponseInterface, Thrown};
+//!
+//! /// Works with every response that has the PSR-7 interface.
+//! fn as_json<R: ResponseInterface>(response: &R) -> Result<R, Thrown> {
+//!     response.with_header(b"Content-Type", "application/json".into())
+//! }
+//! ```
+//!
+//! The [list of differences from PHP][differences] is in the repository.
+//!
+//! [differences]: https://github.com/php2rust/php-fig--http-message-rs/blob/main/docs/differences.md
 //!
 //! Each PHP interface is a trait. PHP strings are bytes: arguments are
-//! `&[u8]` and results are php-value [`PhpString`]s. PHP arrays of
+//! `&[u8]` and results are [`PhpString`]s. PHP arrays of
 //! request data (server, cookie and query parameters, attributes) are
-//! php-value [`PhpArray`]s, and `mixed` values are php-value [`Value`]s.
+//! [`PhpArray`]s, and `mixed` values are [`Value`]s.
 //! A method that the interface documents with `@throws` returns
 //! `Result<_, Thrown>`; the error is the exception the implementation
 //! throws (`InvalidArgumentException` or `RuntimeException`).

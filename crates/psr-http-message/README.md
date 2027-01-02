@@ -4,11 +4,33 @@
 
 _php2rust is an independent project. It is not affiliated with, or endorsed by, the authors of the original PHP software._
 
-# PSR-7 HTTP message interfaces
+# php2rs-php-fig-http-message
 
-A port of `psr/http-message` 2.0 (`402d35bc`),
-the version symfony/demo installs. MIT; psr/http-message copyright PHP
-Framework Interoperability Group. Unofficial.
+An unofficial Rust port of
+[psr/http-message](https://github.com/php-fig/http-message) 2.0: the PSR-7
+HTTP message, stream, URI and uploaded file interfaces as Rust traits.
+
+[Documentation](https://docs.rs/php2rs-php-fig-http-message) ·
+[Source](https://github.com/php2rust/php-fig--http-message-rs/tree/main/crates/psr-http-message) ·
+[Original PHP package](https://github.com/php-fig/http-message)
+
+```toml
+[dependencies]
+php2rs-php-fig-http-message = "0.1.0"
+```
+
+```rust
+use php2rs_php_fig_http_message::{ResponseInterface, Thrown};
+
+/// Works with every response that has the PSR-7 interface.
+fn as_json<R: ResponseInterface>(response: &R) -> Result<R, Thrown> {
+    response.with_header(b"Content-Type", "application/json".into())
+}
+```
+
+Not affiliated with or endorsed by PHP-FIG (the PHP Framework Interoperability
+Group). MIT, as the original: see LICENSE and LICENSE-UPSTREAM for the
+licenses and copyright notices.
 
 | Contract | Source | Evidence |
 |---|---|---|
@@ -16,7 +38,7 @@ Framework Interoperability Group. Unofficial.
 | `RequestInterface`: request target, method, URI and the `Host` header rule of `withUri()` | `RequestInterface.php` | `tests/main.rs` |
 | `ResponseInterface`: status code and reason phrase | `ResponseInterface.php` | `tests/main.rs` |
 | `ServerRequestInterface`: server, cookie and query parameters (`PhpArray`), uploaded file tree, parsed body and attributes (`Value`) | `ServerRequestInterface.php` | `tests/main.rs` |
-| `StreamInterface`: read, write, seek (`Whence` is `SEEK_*`), `__toString()` (`to_php_string()`), `detach()` (a php-value `Resource`), metadata | `StreamInterface.php` | `tests/main.rs` |
+| `StreamInterface`: read, write, seek (`Whence` is `SEEK_*`), `__toString()` (`to_php_string()`), `detach()` (a `Resource`), metadata | `StreamInterface.php` | `tests/main.rs` |
 | `UploadedFileInterface` | `UploadedFileInterface.php` | `tests/main.rs` |
 | `UriInterface` | `UriInterface.php` | `tests/main.rs` |
 | The interface names, for implementations' `instanceof` | all | Constants only |

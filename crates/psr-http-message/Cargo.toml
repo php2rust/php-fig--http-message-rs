@@ -3,14 +3,16 @@ name = "php2rs-php-fig-http-message"
 # This crate's own version, then the version of psr/http-message it ports.
 version = "0.1.0+2.0"
 edition = "2024"
+rust-version = "1.100"
 license = "MIT"
 # Not published before the owner's decision.
 publish = false
-description = "Port of psr/http-message to Rust, with the behaviour of the PHP package"
+description = "Unofficial Rust port of psr/http-message: the PSR-7 HTTP message, stream, URI and uploaded file interfaces as Rust traits. Part of https://php2rust.io. Source: https://github.com/php2rust/php-fig--http-message-rs. Original: https://github.com/php-fig/http-message"
 repository = "https://github.com/php2rust/php-fig--http-message-rs"
 homepage = "https://www.php2rust.io/"
 readme = "README.md"
 keywords = ["php", "php2rust", "psr", "http-message"]
+categories = ["web-programming"]
 include = ["/src", "/README.md", "/LICENSE*"]
 
 [dependencies]
